@@ -401,7 +401,13 @@ a.win:hover { transform: translate(-3px, -3px) rotate(-.6deg); box-shadow: 7px 7
 .demo-status i { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); animation: blink 1s ease-in-out infinite; }
 .demo-status.awake { color: var(--ink); border-style: solid; }
 .demo-status.awake i { background: var(--green); animation: ping 2.2s ease-out infinite; }
-.demo-status.asleep i { background: var(--muted); animation: none; }
+.demo-status.asleep i, .demo-status.idle i { background: var(--muted); animation: none; }
+button.demo-status { background: transparent; cursor: pointer; }
+button.demo-status:disabled { cursor: default; }
+button.demo-status:not(:disabled):hover { color: var(--ink); border-style: solid; }
+.wake-all { font-family: inherit; font-weight: 600; font-size: .85rem; color: var(--ink); background: transparent; border: 1.5px solid var(--line); border-radius: 999px; padding: .2rem .75rem; margin-left: .3rem; cursor: pointer; transition: border-color .2s, transform .2s; }
+.wake-all:not(:disabled):hover { border-color: var(--ink); transform: translateY(-1px); }
+.wake-all:disabled { cursor: default; color: var(--muted); border-style: dashed; }
 @keyframes blink { 50% { opacity: .25; } }
 
 /* margin notes write themselves in when they scroll into view */

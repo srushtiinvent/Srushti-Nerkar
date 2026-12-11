@@ -134,13 +134,13 @@ function Flow({ steps, tint }: { steps: string[]; tint: Project['tint'] }) {
   );
 }
 
-function ProjectCard({ p, role, rank, demo }: { p: Project; role: Role | null; rank: number; demo?: DemoState }) {
+function ProjectCard({ p, role, rank, demo, onWake }: { p: Project; role: Role | null; rank: number; demo?: DemoState; onWake: () => void }) {
   const match = role ? p.roles.includes(role.id) : false;
   const best = role && rank < 2;
   return (
     <article className={`card tint-${p.tint} ${role && !match ? 'dim' : ''}`} data-reveal>
       <header className="card-top">
-        <span className="card-meta"><span className="mono card-date">{p.date}</span>{p.live && demo && <DemoBadge state={demo} />}</span>
+        <span className="card-meta"><span className="mono card-date">{p.date}</span>{p.live && demo && <DemoBadge state={demo} onWake={onWake} />}</span>
         {best && <span className="badge">★ Top pick for {role!.short}</span>}
         {!best && match && <span className="badge soft">Relevant to {role!.short}</span>}
       </header>
@@ -153,7 +153,7 @@ function ProjectCard({ p, role, rank, demo }: { p: Project; role: Role | null; r
       <footer className="card-foot">
         <div className="chips">{p.stack.map((s) => <span key={s} className="chip">{s}</span>)}</div>
         <div className="card-links">
-          {p.live && <a className="btn small solid" href={p.live} target="_blank" rel="noreferrer">Try it live <Arrow /></a>}
+          {p.live && <a className="btn small solid" href={p.live} target="_blank" rel="noreferrer" onClick={onWake}>Try it live <Arrow /></a>}
           <a className="btn small" href={p.code} target="_blank" rel="noreferrer">Code <Arrow /></a>
         </div>
       </footer>
@@ -170,7 +170,11 @@ export default function App() {
   const [patentsOpen, setPatentsOpen] = useState(false);
   const [toast, setToast] = useState('');
   const [cmdOpen, setCmdOpen] = useState(false);
-  const demos = useDemoStatus(PROJECTS.flatMap((p) => (p.live ? [p.live] : [])));
+  const { state: demos, wake, wakeAll } = useDemoStatus(PROJECTS.flatMap((p) => (p.live ? [p.live] : [])));
+
+  const demoStates = Object.values(demos);
+  const allUp = demoStates.every((d) => d === 'awake');
+  const anyWaking = demoStates.some((d) => d === 'waking');
 
   const projects = useMemo(() => {
     if (!role) return PROJECTS;
@@ -195,6 +199,7 @@ export default function App() {
   const commands: Command[] = [
     ...ROLES.map((r) => ({ id: `resume-${r.id}`, label: `Open the ${r.label} résumé`, group: 'résumé', keys: `resume cv pdf ${r.id} ${r.short}`, run: () => window.open(asset(r.resume), '_blank') })),
     ...ROLES.map((r) => ({ id: `role-${r.id}`, label: `Hiring for ${r.label}: tailor the page`, group: 'view', keys: `role hire tailor ${r.id} ${r.short}`, run: () => { setRoleId(r.id); window.scrollTo({ top: 0, behavior: 'smooth' }); } })),
+    { id: 'wake', label: 'Wake up the live demos', group: 'view', keys: 'wake demo live render sleep', run: () => { wakeAll(); go('work'); } },
     { id: 'reset', label: 'Reset the view', group: 'view', keys: 'clear all default', run: () => setRoleId(null) },
     { id: 'theme', label: `Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`, group: 'look', keys: 'theme dark light mode night day', run: toggleTheme },
     { id: 'pixel', label: 'Toggle pixel mode', group: 'look', keys: 'pixel game retro 8bit', run: togglePixel },
@@ -313,10 +318,10 @@ export default function App() {
           <div className="section-head" data-reveal>
             <p className="eyebrow mono">01 · Selected work</p>
             <h2>Four things I built, <span className="soft">all live and clickable.</span></h2>
-            <p className="note">Free hosting naps when idle, so this page quietly wakes each demo while you read. <span className="hand note-live" aria-hidden="true" data-write>all live, go click ↓</span></p>
+            <p className="note">Free hosting naps when idle, so the demos sleep until someone wants them. <button type="button" className="wake-all" onClick={wakeAll} disabled={allUp}>{allUp ? 'all awake ✓' : anyWaking ? 'waking them up…' : 'Wake them up while I read'}</button> <span className="hand note-live" aria-hidden="true" data-write>takes ~30s ↓</span></p>
           </div>
           <div className="cards">
-            {projects.map((p, i) => <ProjectCard key={p.id} p={p} role={role} rank={i} demo={p.live ? demos[p.live] : undefined} />)}
+            {projects.map((p, i) => <ProjectCard key={p.id} p={p} role={role} rank={i} demo={p.live ? demos[p.live] : undefined} onWake={() => p.live && wake(p.live)} />)}
           </div>
 
           <div className="more" data-reveal>

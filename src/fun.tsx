@@ -2,36 +2,49 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 
 /* ------------------------------------------------------------------ *
  * 1. Demo status: free hosting puts the demos to sleep when idle.
- *    Ping each one quietly while the visitor reads, so it is usually
- *    awake by the time they click "Try it live".
+ *    Nothing is pinged on page load (so just having the tab open never
+ *    keeps them awake). A demo wakes only when the visitor asks: the
+ *    "wake the demos" button, a badge, the command bar, or "Try it live".
  * ------------------------------------------------------------------ */
-export type DemoState = 'waking' | 'awake' | 'asleep';
+export type DemoState = 'idle' | 'waking' | 'awake' | 'asleep';
 
 export function useDemoStatus(urls: string[]) {
   const [state, setState] = useState<Record<string, DemoState>>(
-    () => Object.fromEntries(urls.map((u) => [u, 'waking'])),
+    () => Object.fromEntries(urls.map((u) => [u, 'idle'])),
   );
+  const ctrl = useRef(new AbortController());
   useEffect(() => {
-    const ctrl = new AbortController();
-    const start = window.setTimeout(() => {
-      urls.forEach((url) => {
-        const timeout = window.setTimeout(() => ctrl.abort(), 75_000);
-        // no-cors: we only need to know the server answered, not read the page.
-        fetch(url, { mode: 'no-cors', cache: 'no-store', signal: ctrl.signal })
-          .then(() => setState((s) => ({ ...s, [url]: 'awake' })))
-          .catch(() => { if (!ctrl.signal.aborted) setState((s) => ({ ...s, [url]: 'asleep' })); })
-          .finally(() => window.clearTimeout(timeout));
-      });
-    }, 1500); // after the loading screen, so it never competes with first paint
-    return () => { window.clearTimeout(start); ctrl.abort(); };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    ctrl.current = new AbortController();
+    return () => ctrl.current.abort();
   }, []);
-  return state;
+
+  const started = useRef(new Set<string>());
+  const set = (url: string, v: DemoState) => setState((t) => ({ ...t, [url]: v }));
+
+  const wake = (url: string) => {
+    if (started.current.has(url)) return;
+    started.current.add(url);
+    set(url, 'waking');
+    const timeout = window.setTimeout(() => { started.current.delete(url); set(url, 'asleep'); }, 75_000);
+    // no-cors: we only need to know the server answered, not read the page.
+    fetch(url, { mode: 'no-cors', cache: 'no-store', signal: ctrl.current.signal })
+      .then(() => set(url, 'awake'))
+      .catch(() => { if (!ctrl.current.signal.aborted) { started.current.delete(url); set(url, 'asleep'); } })
+      .finally(() => window.clearTimeout(timeout));
+  };
+  const wakeAll = () => urls.forEach(wake);
+  return { state, wake, wakeAll };
 }
 
-export function DemoBadge({ state }: { state: DemoState }) {
-  const text = { waking: 'waking up…', awake: 'demo awake', asleep: 'napping 💤' }[state];
-  return <span className={`demo-status ${state}`} title="Free hosting naps when idle; this page wakes it up for you"><i aria-hidden="true" />{text}</span>;
+export function DemoBadge({ state, onWake }: { state: DemoState; onWake: () => void }) {
+  const text = { idle: 'napping · tap to wake', waking: 'waking up…', awake: 'demo awake', asleep: 'still napping · retry' }[state];
+  const clickable = state === 'idle' || state === 'asleep';
+  return (
+    <button type="button" className={`demo-status ${state}`} onClick={onWake} disabled={!clickable}
+      title="Free hosting naps when idle. Tap to wake it (about 30 seconds).">
+      <i aria-hidden="true" />{text}
+    </button>
+  );
 }
 
 /* ------------------------------------------------------------------ *
