@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ComponentType } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ComponentType } from 'react';
 import { flushSync } from 'react-dom';
 import { FaGithub, FaLinkedinIn } from 'react-icons/fa';
 import { FiMail } from 'react-icons/fi';
@@ -7,6 +7,7 @@ import {
   DEFAULT_TAGLINE, EMAIL, JOURNEY, LINKS, MORE_WORK, PATENTS, PROJECTS, ROLES, SKILLS, WINS,
   type Project, type Role, type RoleId,
 } from './data';
+import { Tour } from './Tour';
 import { burst, CommandBar, DemoBadge, useDemoStatus, usePixelMode, type Command, type DemoState } from './fun';
 
 const asset = (p: string) => `${import.meta.env.BASE_URL}${p}`;
@@ -165,6 +166,8 @@ function ProjectCard({ p, role, rank, demo, onWake }: { p: Project; role: Role |
 
 export default function App() {
   const [theme, toggleTheme] = useTheme();
+  const [tourOpen, setTourOpen] = useState(false);
+  const closeTour = useCallback(() => setTourOpen(false), []);
   const [roleId, setRoleId] = useRole();
   const role = ROLES.find((r) => r.id === roleId) ?? null;
   const [patentsOpen, setPatentsOpen] = useState(false);
@@ -199,6 +202,7 @@ export default function App() {
   const commands: Command[] = [
     ...ROLES.map((r) => ({ id: `resume-${r.id}`, label: `Open the ${r.label} résumé`, group: 'résumé', keys: `resume cv pdf ${r.id} ${r.short}`, run: () => window.open(asset(r.resume), '_blank') })),
     ...ROLES.map((r) => ({ id: `role-${r.id}`, label: `Hiring for ${r.label}: tailor the page`, group: 'view', keys: `role hire tailor ${r.id} ${r.short}`, run: () => { setRoleId(r.id); window.scrollTo({ top: 0, behavior: 'smooth' }); } })),
+    { id: 'tour', label: 'Take the 30-second tour ✈', group: 'view', keys: 'tour quick summary plane short 30 seconds', run: () => setTourOpen(true) },
     { id: 'wake', label: 'Wake up the live demos', group: 'view', keys: 'wake demo live render sleep', run: () => { wakeAll(); go('work'); } },
     { id: 'reset', label: 'Reset the view', group: 'view', keys: 'clear all default', run: () => setRoleId(null) },
     { id: 'theme', label: `Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`, group: 'look', keys: 'theme dark light mode night day', run: toggleTheme },
@@ -281,6 +285,7 @@ export default function App() {
                 {role ? `${role.short} résumé` : 'Résumé'} <span aria-hidden="true">↓</span>
               </a>
               <a className="btn big" href="#work">See the work</a>
+              <button className="btn big" onClick={() => setTourOpen(true)}>✈ 30-second tour</button>
             </div>
           </div>
 
@@ -448,6 +453,7 @@ export default function App() {
       </footer>
 
       <CommandBar commands={commands} open={cmdOpen} setOpen={setCmdOpen} />
+      <Tour open={tourOpen} onClose={closeTour} resumeHref={resumeHref} />
       <div className={`toast ${toast ? 'show' : ''}`} role="status" aria-live="polite">{toast}</div>
     </>
   );
