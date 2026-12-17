@@ -14,7 +14,7 @@ const asset = (p: string) => `${import.meta.env.BASE_URL}${p}`;
 
 /* ---------------- hooks ---------------- */
 
-const THEME_COLOR = { light: '#FBF8F3', dark: '#0A0E16' } as const;
+const THEME_COLOR = { light: '#F7F9FC', dark: '#0A0E16' } as const;
 
 function useTheme() {
   const [theme, setTheme] = useState<'light' | 'dark'>(
@@ -39,7 +39,7 @@ function useTheme() {
     // The flap is the back of the page being turned, so it takes the old theme's paper colour.
     const flap = document.createElement('div');
     flap.className = 'page-curl';
-    flap.style.background = theme === 'dark' ? '#16203A' : '#F1E6E9';
+    flap.style.background = theme === 'dark' ? '#16203A' : '#E6ECF5';
     const vt = document.startViewTransition(() => { document.body.appendChild(flap); apply(); });
     vt.finished.finally(() => flap.remove());
   };
@@ -285,8 +285,8 @@ export default function App() {
                 {role ? `${role.short} résumé` : 'Résumé'} <span aria-hidden="true">↓</span>
               </a>
               <a className="btn big" href="#work">See the work</a>
-              <button className="btn big" onClick={() => setTourOpen(true)}>✈ 30-second tour</button>
             </div>
+            <button className="tour-link" onClick={() => setTourOpen(true)}>Short on time? Take the 30-second tour <span aria-hidden="true">✈</span></button>
           </div>
 
           <div className="hero-photo">

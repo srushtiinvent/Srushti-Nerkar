@@ -14,15 +14,15 @@ const traceflow = MORE_WORK.find((m) => m.name === 'TraceFlow')?.url ?? '';
 
 function stops(resumeHref: string): Stop[] {
   return [
-    { x: 120, y: 150, label: 'hello', k: 'Stop 1 · hello', t: 'Hi, I’m Srushti', p: 'Software engineer from Pune. B.Tech CSE, MNIT Jaipur (2026). Open to full-time roles and available now.', big: 'backend · full-stack · AI' },
-    { x: 420, y: 105, label: 'first job', k: 'Stop 2 · internship', t: 'Birdvision Consulting', p: 'Software Development Intern, May–Jul 2025. Built Flask REST microservices for a WhatsApp Business platform.', big: '10,000+ active users' },
-    { x: 730, y: 165, label: 'LLM Gateway', k: 'Stop 3 · Go', t: 'LLM Gateway', p: 'One API in front of Gemini, Groq and OpenRouter. Falls back, retries and pauses broken providers.', big: '1,000 / 1,000 served with the primary down', links: [['Try it live', live('gateway')]] },
-    { x: 1060, y: 140, label: 'Text-to-SQL', k: 'Stop 4 · Python + AI', t: 'Verified Text-to-SQL', p: 'Writes 5 candidate queries, groups them by result, lets a judge decide, and asks you when unsure.', big: '98 tests · read-only by design', links: [['Try it live', live('text2sql')]] },
-    { x: 1070, y: 400, label: 'Catalog Ingest', k: 'Stop 5 · data', t: 'Catalog Ingest', p: 'Messy CSV, JSON and XML menus become one validated catalog. Every rejected row is explained.', big: 'blocks bad feeds · 84 tests', links: [['Try it live', live('catalog')]] },
-    { x: 770, y: 445, label: 'Job Watcher', k: 'Stop 6 · full stack', t: 'Job Watcher', p: 'Watches 40 companies’ career pages, spots fresher roles and emails you when one opens.', big: 'syncs every 30 minutes', links: [['Try it live', live('jobwatcher')]] },
-    { x: 450, y: 395, label: 'TraceFlow', k: 'Stop 7 · C++ visualiser', t: 'TraceFlow', p: 'Type C++ and watch it become a flowchart. Step through it and see every variable change.', big: 'code → picture, live', links: [['Try it live', traceflow]] },
-    { x: 150, y: 460, label: 'shiny things', k: 'Stop 8 · along the way', t: 'A few shiny things', p: 'LeetCode Guardian (max 2,241, top 0.74%) · paper accepted at ICMLDE 2026 · 4 granted Indian patents · TEDx speaker.', big: 'top 0.74% on LeetCode' },
-    { x: 600, y: 610, label: 'say hi', k: 'Last stop', t: 'That’s the tour!', p: 'Thanks for flying. The full portfolio is right behind this page, or grab the résumé.', big: 'let’s talk ✦', links: [['Résumé', resumeHref, 'pen'], ['Email me', `mailto:${EMAIL}`], ['Back to site', '#close']] },
+    { x: 120, y: 180, label: 'Intro', k: 'Stop 1 · intro', t: 'Hi, I’m Srushti', p: 'Software engineer from Pune. B.Tech CSE, MNIT Jaipur (2026). Open to full-time roles and available now.', big: 'backend · full-stack · AI' },
+    { x: 420, y: 135, label: 'Internship', k: 'Stop 2 · internship', t: 'Birdvision Consulting', p: 'Software Development Intern, May–Jul 2025. Built Flask REST microservices for a WhatsApp Business platform.', big: '10,000+ active users' },
+    { x: 730, y: 195, label: 'LLM Gateway', k: 'Stop 3 · Go', t: 'LLM Gateway', p: 'One API in front of Gemini, Groq and OpenRouter. Falls back, retries and pauses broken providers.', big: '1,000 / 1,000 served with the primary down', links: [['Try it live', live('gateway')]] },
+    { x: 1060, y: 170, label: 'Text-to-SQL', k: 'Stop 4 · Python + AI', t: 'Verified Text-to-SQL', p: 'Writes 5 candidate queries, groups them by result, lets a judge decide, and asks you when unsure.', big: '98 tests · read-only by design', links: [['Try it live', live('text2sql')]] },
+    { x: 1070, y: 430, label: 'Catalog Ingest', k: 'Stop 5 · data', t: 'Catalog Ingest', p: 'Messy CSV, JSON and XML menus become one validated catalog. Every rejected row is explained.', big: 'blocks bad feeds · 84 tests', links: [['Try it live', live('catalog')]] },
+    { x: 770, y: 475, label: 'Job Watcher', k: 'Stop 6 · full stack', t: 'Job Watcher', p: 'Watches 40 companies’ career pages, spots fresher roles and emails you when one opens.', big: 'syncs every 30 minutes', links: [['Try it live', live('jobwatcher')]] },
+    { x: 450, y: 425, label: 'TraceFlow', k: 'Stop 7 · C++ visualiser', t: 'TraceFlow', p: 'Type C++ and watch it become a flowchart. Step through it and see every variable change.', big: 'code → picture, live', links: [['Try it live', traceflow]] },
+    { x: 150, y: 490, label: 'Achievements', k: 'Stop 8 · achievements', t: 'Achievements', p: 'LeetCode Guardian (max 2,241, top 0.74%) · paper accepted at ICMLDE 2026 · 4 granted Indian patents · TEDx speaker.', big: 'LeetCode top 0.74%' },
+    { x: 600, y: 598, label: 'Contact', k: 'Stop 9 · contact', t: 'Thanks for your time', p: 'The full portfolio is right behind this page. Download the résumé or get in touch.', big: 'Open to full-time roles', links: [['Résumé', resumeHref, 'pen'], ['Email me', `mailto:${EMAIL}`], ['Back to the site', '#close']] },
   ];
 }
 
@@ -37,9 +37,9 @@ const ICONS = [
   '<path class="go" d="M-13 -20 H13 V-8 A13 13 0 0 1 -13 -8 Z"/><path d="M-13 -16 H-20 A7 7 0 0 0 -13 -4 M13 -16 H20 A7 7 0 0 1 13 -4"/><path d="M0 5 V12"/><rect class="go" x="-10" y="12" width="20" height="8" rx="2"/><path class="wh" d="M0 -17 l2 4 l4.5 .6 l-3.3 3 l.9 4.4 l-4.1 -2.2 l-4.1 2.2 l.9 -4.4 l-3.3 -3 l4.5 -.6 Z"/>',
   '<path d="M0 6 V24"/><rect class="pk" x="-20" y="-14" width="34" height="21" rx="10"/><path class="go" d="M8 -10 V-26 L18 -22 L8 -18"/><rect class="wh" x="-28" y="-30" width="20" height="13" rx="2" transform="rotate(-12 -18 -23)"/><path d="M-27 -28 l9 6 l9 -8" transform="rotate(-12 -18 -23)"/>',
 ];
-const CLOUDS: [number, number, number][] = [[300, 260, 1], [900, 285, 1.3], [980, 560, .9], [250, 560, 1.1], [620, 40, .8], [40, 330, .9], [560, 300, .7], [1150, 250, .8]];
-const STARP = 'M0 -6 L1.4 -1.4 L6 0 L1.4 1.4 L0 6 L-1.4 1.4 L-6 0 L-1.4 -1.4 Z';
-const HOLD = 2600, FLY = 1100, NS = 'http://www.w3.org/2000/svg';
+const HOLD = 3200, FLY = 1000;
+// on phones the route is a compact snake (3 rows of 3) and the card docks at the bottom
+const PHONE_POS = [[70, 110], [200, 110], [330, 110], [330, 280], [200, 280], [70, 280], [70, 450], [200, 450], [330, 450]];
 
 function smooth(pts: { x: number; y: number }[]) {
   let d = `M${pts[0].x} ${pts[0].y}`;
@@ -57,13 +57,15 @@ export function Tour({ open, onClose, resumeHref }: { open: boolean; onClose: ()
     if (!open || !root.current) return;
     const el = root.current;
     const q = <T extends Element>(s: string) => el.querySelector(s) as T;
-    const STOPS = stops(resumeHref);
+    const phone = matchMedia('(max-width: 700px)').matches;
+    const STOPS = stops(resumeHref).map((s, i) => (phone ? { ...s, x: PHONE_POS[i][0], y: PHONE_POS[i][1] } : s));
+    el.classList.toggle('phone', phone);
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const map = q<SVGSVGElement>('.tour-map'), route = q<SVGPathElement>('.tour-route'), done = q<SVGPathElement>('.tour-done');
-    const plane = q<SVGGElement>('.tour-plane'), trail = q<SVGGElement>('.tour-trail'), card = q<HTMLDivElement>('.tour-card');
-    const timers: number[] = [];
-    let raf = 0, cur = 0, len = 0, lastTrail = 0, playing = !reduce, hold = 0;
+    const plane = q<SVGGElement>('.tour-plane'), card = q<HTMLDivElement>('.tour-card');
+    let raf = 0, cur = 0, len = 0, playing = !reduce, hold = 0;
 
+    map.setAttribute('viewBox', phone ? '0 0 400 520' : '0 -50 1200 760');
     route.setAttribute('d', smooth(STOPS)); done.setAttribute('d', smooth(STOPS));
     const TOTAL = route.getTotalLength();
     const at = STOPS.map((s) => {
@@ -73,37 +75,24 @@ export function Tour({ open, onClose, resumeHref }: { open: boolean; onClose: ()
     });
     at[0] = 0;
 
-    // scenery
+    // scenery: one simple outline icon per stop
     const layer = (cls: string) => q<SVGGElement>(cls);
-    layer('.tour-clouds').innerHTML = CLOUDS.map(([x, y, s], i) =>
-      `<path class="tour-cloud${i % 2 ? ' slow' : ''}" style="animation-delay:${-i * 7}s" d="M${x - 40 * s} ${y} a${18 * s} ${18 * s} 0 0 1 ${26 * s} ${-16 * s} a${24 * s} ${24 * s} 0 0 1 ${44 * s} 0 a${16 * s} ${16 * s} 0 0 1 ${22 * s} ${16 * s} z"/>`).join('');
-    layer('.tour-twinkles').innerHTML = Array.from({ length: 34 }, () =>
-      `<g transform="translate(${40 + Math.random() * 1120} ${70 + Math.random() * 470}) scale(${.5 + Math.random() * .9})"><path class="tour-tw" d="${STARP}" style="animation-delay:${-Math.random() * 3}s;animation-duration:${2 + Math.random() * 2.5}s"/></g>`).join('');
     layer('.tour-marks').innerHTML = STOPS.map((s, i) => `<g class="tour-lm" transform="translate(${s.x} ${s.y - 74})"><g class="tour-lm-in">${ICONS[i]}</g></g>`).join('');
     layer('.tour-stops').innerHTML = STOPS.map((s, i) =>
       `<g class="tour-stop" data-i="${i}"><circle cx="${s.x}" cy="${s.y}" r="13"/><text class="num" x="${s.x}" y="${s.y}">${i + 1}</text><text x="${s.x}" y="${s.y + 38}">${s.label}</text></g>`).join('');
-    q<HTMLDivElement>('.tour-petals').innerHTML = Array.from({ length: 16 }, () =>
-      `<span class="tour-petal" style="left:${Math.random() * 110}%;animation-duration:${9 + Math.random() * 9}s;animation-delay:${-Math.random() * 15}s"></span>`).join('');
-
     function placePlane(l: number) {
       const p = route.getPointAtLength(l), a = route.getPointAtLength(Math.min(TOTAL, l + 1)), b = route.getPointAtLength(Math.max(0, l - 1));
       const ang = Math.atan2(a.y - b.y, a.x - b.x);
       plane.setAttribute('transform', `translate(${p.x} ${p.y - 26}) rotate(${ang * 180 / Math.PI})`);
       done.style.strokeDasharray = `${l} ${TOTAL + 10}`;
-      if (!reduce && Math.abs(l - lastTrail) > 14) {
-        lastTrail = l;
-        const g = document.createElementNS(NS, 'g');
-        g.setAttribute('transform', `translate(${p.x - Math.cos(ang) * 24 + (Math.random() - .5) * 8} ${p.y - 26 - Math.sin(ang) * 24 + (Math.random() - .5) * 8}) scale(${.6 + Math.random() * .6})`);
-        g.innerHTML = `<path class="tour-ts" d="${STARP}"/>`;
-        trail.appendChild(g); timers.push(window.setTimeout(() => g.remove(), 1000));
-      }
       len = l;
     }
 
     // put the card wherever it covers the fewest landmarks
     function placeCard(i: number) {
-      const box = map.getBoundingClientRect(), k = Math.min(box.width / 1200, box.height / 700);
-      const ox = box.left + (box.width - 1200 * k) / 2, oy = box.top + (box.height - 700 * k) / 2;
+      if (phone) { card.style.left = ''; card.style.top = ''; return; } // docked by CSS
+      const box = map.getBoundingClientRect(), k = Math.min(box.width / 1200, box.height / 760);
+      const ox = box.left + (box.width - 1200 * k) / 2, oy = box.top + (box.height - 760 * k) / 2 + 50 * k;
       const s = STOPS[i], sx = ox + s.x * k, sy = oy + s.y * k, cw = card.offsetWidth, ch = card.offsetHeight;
       const busy = STOPS.map((o) => ({ x1: ox + (o.x - 55) * k, x2: ox + (o.x + 55) * k, y1: oy + (o.y - 105) * k, y2: oy + (o.y + 50) * k }));
       const cands = [
@@ -128,16 +117,10 @@ export function Tour({ open, onClose, resumeHref }: { open: boolean; onClose: ()
           const ext = u.startsWith('http');
           return `<a class="${c ?? ''}" href="${u}"${ext || u.endsWith('.pdf') ? ' target="_blank" rel="noopener"' : ''}>${t}${ext ? ' ↗' : ''}</a>`;
         }).join('')}</div>` : '');
-      card.style.setProperty('--rot', (i % 2 ? 1.5 : -1.5) + 'deg');
       placeCard(i);
       requestAnimationFrame(() => card.classList.add('show'));
       el.querySelectorAll('.tour-stop').forEach((g, j) => { g.classList.toggle('now', j === i); g.classList.toggle('seen', j < i); });
-      el.querySelectorAll<SVGGElement>('.tour-lm-in').forEach((g, j) => { g.style.transform = j === i ? 'scale(1.22) translateY(-4px)' : ''; });
-      if (!reduce) {
-        const r = document.createElementNS(NS, 'circle');
-        r.setAttribute('class', 'tour-ring'); r.setAttribute('cx', String(s.x)); r.setAttribute('cy', String(s.y)); r.setAttribute('r', '14');
-        trail.appendChild(r); timers.push(window.setTimeout(() => r.remove(), 1100));
-      }
+      el.querySelectorAll('.tour-lm').forEach((g, j) => g.classList.toggle('now', j === i));
       q<HTMLSpanElement>('.tour-count').textContent = `${i + 1} / ${STOPS.length}`;
       q<HTMLElement>('.tour-prog').style.width = `${(i / (STOPS.length - 1)) * 100}%`;
       card.querySelector('a[href="#close"]')?.addEventListener('click', (e) => { e.preventDefault(); onClose(); });
@@ -181,7 +164,6 @@ export function Tour({ open, onClose, resumeHref }: { open: boolean; onClose: ()
       if (e.key === ' ') { e.preventDefault(); setPlaying(!playing); }
     });
     on(window, 'resize', () => placeCard(cur));
-    on(window, 'pointermove', (e) => { q<SVGSVGElement>('.tour-hills').style.transform = `translateX(${(e.clientX / innerWidth - .5) * -24}px)`; });
 
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -190,29 +172,22 @@ export function Tour({ open, onClose, resumeHref }: { open: boolean; onClose: ()
     placePlane(0); showCard(0); setPlaying(playing);
 
     return () => {
-      clearTimeout(hold); cancelAnimationFrame(raf); timers.forEach(clearTimeout); cleanups.forEach((f) => f());
-      trail.innerHTML = ''; document.body.style.overflow = prevOverflow; opener?.focus();
+      clearTimeout(hold); cancelAnimationFrame(raf); cleanups.forEach((f) => f());
+      document.body.style.overflow = prevOverflow; opener?.focus();
     };
   }, [open, onClose, resumeHref]);
 
   if (!open) return null;
   return (
     <div className="tour" ref={root} role="dialog" aria-modal="true" aria-label="30-second tour of Srushti’s work">
-      <div className="tour-sun" aria-hidden="true" />
-      <svg className="tour-hills" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true">
-        <path className="h1" d="M0 150 C150 90 300 120 420 140 C560 165 650 70 820 95 C960 115 1060 60 1200 90 V300 H0Z" />
-        <path className="h2" d="M0 210 C140 160 260 200 380 190 C520 178 600 130 760 165 C900 195 1020 150 1200 175 V300 H0Z" />
-        <path className="h3" d="M0 260 C180 230 320 255 480 245 C640 235 760 215 920 240 C1040 258 1120 240 1200 248 V300 H0Z" />
-      </svg>
-      <div className="tour-petals" aria-hidden="true" />
       <div className="tour-top">
-        <span className="hand tour-title">✈ the 30-second tour</span>
+        <span className="tour-title">30-second overview</span>
         <button className="tour-x" onClick={onClose} aria-label="Close tour">✕</button>
       </div>
-      <svg className="tour-map" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-        <g className="tour-clouds" /><g className="tour-twinkles" /><g className="tour-marks" />
+      <svg className="tour-map" viewBox="0 -50 1200 760" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <g className="tour-marks" />
         <path className="tour-route" /><path className="tour-done" />
-        <g className="tour-trail" /><g className="tour-stops" />
+        <g className="tour-stops" />
         <g className="tour-plane">
           <path className="body" d="M-22 -14 L26 0 L-22 14 L-12 0 Z" />
           <path className="fold" d="M-12 0 L26 0 L-16 9 Z" />
