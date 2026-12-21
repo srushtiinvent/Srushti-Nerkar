@@ -259,6 +259,12 @@ export default function App() {
               </span>
             </h1>
 
+            <div className="hero-proof">
+              <button className="proof-pill star" onClick={() => { setPatentsOpen(true); go('proof'); }}>
+                <span aria-hidden="true">🏅</span> <b>4 granted Indian patents</b> <span className="arrow" aria-hidden="true">→</span>
+              </button>
+            </div>
+
             <div className="picker" role="group" aria-label="What are you hiring for?">
               <p className="picker-q mono">What are you hiring for? <span className="hand note-pick" aria-hidden="true" data-write style={{ ['--wd' as string]: '1.7s' }}>← pick one, watch the page change!</span></p>
               <div className="picker-row">

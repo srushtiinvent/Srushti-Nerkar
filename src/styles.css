@@ -568,3 +568,25 @@ html.pixel .hero-title { font-size: clamp(2.2rem, 4.6vw, 3.9rem); }
 .tour-link { display: inline-block; margin-top: 1rem; padding: 0; border: 0; background: none; cursor: pointer; font: 500 .88rem var(--body); color: var(--muted);
   text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; transition: color .2s, text-decoration-color .2s; }
 .tour-link:hover { color: var(--pen); text-decoration-color: var(--pen); }
+
+/* hero proof pills: patents, LeetCode, paper */
+.hero-proof { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1.1rem 0 .2rem; }
+.proof-pill { display: inline-flex; align-items: center; gap: .4rem; font-size: .86rem; color: var(--text); background: var(--panel); border: 1.5px solid var(--line); border-radius: 999px; padding: .36rem .85rem; font-family: inherit; line-height: 1.3; }
+.proof-pill.star { border-color: var(--ink); box-shadow: 3px 3px 0 var(--shadow-c); cursor: pointer; transition: transform .15s ease, box-shadow .15s ease; }
+.proof-pill.star:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--shadow-c); }
+.proof-pill.star:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--shadow-c); }
+.proof-pill.star b { color: var(--blue); }
+.proof-pill .arrow { color: var(--muted); transition: transform .15s ease; }
+.proof-pill.star:hover .arrow { transform: translateX(3px); }
+.proof-pill.star:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+@media (max-width: 560px) { .proof-pill { font-size: .8rem; } }
+
+/* in-page links land on the section heading, not on its top padding */
+.section[id] { scroll-margin-top: calc(24px - clamp(4rem, 9vh, 6.5rem)); }
+
+/* hero photo: starts black and white, softly turns to colour after load */
+.photo-frame img { animation: photo-colour 2.2s cubic-bezier(.4,0,.2,1) .5s both; }
+@keyframes photo-colour {
+  from { filter: grayscale(1) contrast(1.08) brightness(1.02); }
+  to   { filter: grayscale(0) contrast(1) brightness(1); }
+}
