@@ -105,35 +105,29 @@ function useReveal(deps: unknown[]) {
 
 const Arrow = () => <span aria-hidden="true" className="arrow">↗</span>;
 
-type Bubble = { label: string; href: string; Icon: ComponentType<{ size?: number }>; size: number; x: string; y: string; dur: number; delay: number };
-
-const BUBBLES: Bubble[] = [
-  { label: 'GitHub', href: LINKS.github, Icon: FaGithub, size: 104, x: '8%', y: '4%', dur: 7, delay: 0 },
-  { label: 'LinkedIn', href: LINKS.linkedin, Icon: FaLinkedinIn, size: 86, x: '62%', y: '10%', dur: 6, delay: .8 },
-  { label: 'LeetCode', href: LINKS.leetcode, Icon: SiLeetcode, size: 118, x: '36%', y: '34%', dur: 8, delay: .3 },
-  { label: 'CodeChef', href: LINKS.codechef, Icon: SiCodechef, size: 80, x: '76%', y: '44%', dur: 6.5, delay: 1.2 },
-  { label: 'GeeksforGeeks', href: LINKS.gfg, Icon: SiGeeksforgeeks, size: 72, x: '4%', y: '52%', dur: 7.5, delay: .5 },
-  { label: 'Email', href: `mailto:${EMAIL}`, Icon: FiMail, size: 92, x: '50%', y: '72%', dur: 6.8, delay: 1.6 },
+// Contact links: steady, labelled cards, each with a short line on what is behind it.
+const CONTACT_LINKS: { label: string; sub: string; href: string; Icon: ComponentType<{ size?: number }> }[] = [
+  { label: 'GitHub', sub: 'srushtiinvent · all project code', href: LINKS.github, Icon: FaGithub },
+  { label: 'LinkedIn', sub: 'Connect · say hi', href: LINKS.linkedin, Icon: FaLinkedinIn },
+  { label: 'LeetCode', sub: 'Guardian · max 2,241', href: LINKS.leetcode, Icon: SiLeetcode },
+  { label: 'CodeChef', sub: '3 star · max 1,725', href: LINKS.codechef, Icon: SiCodechef },
+  { label: 'GeeksforGeeks', sub: '3 star · max 1,756', href: LINKS.gfg, Icon: SiGeeksforgeeks },
+  { label: 'Email', sub: 'Fastest way to reach me', href: `mailto:${EMAIL}`, Icon: FiMail },
 ];
 
-function BubbleCloud() {
+function ContactLinks() {
   return (
-    <div className="bubbles" aria-label="Find me online">
-      {BUBBLES.map((b) => (
-        <a
-          key={b.label}
-          className="bubble"
-          href={b.href}
-          target={b.href.startsWith('mailto:') ? undefined : '_blank'}
-          rel="noreferrer"
-          aria-label={b.label}
-          style={{ width: b.size, height: b.size, left: b.x, top: b.y, ['--dur' as string]: `${b.dur}s`, ['--delay' as string]: `${b.delay}s` }}
-        >
-          <b.Icon size={Math.round(b.size * 0.36)} />
-          <span className="bubble-label">{b.label}</span>
-        </a>
+    <ul className="links" aria-label="Find me online">
+      {CONTACT_LINKS.map(({ label, sub, href, Icon }) => (
+        <li key={label}>
+          <a href={href} target={href.startsWith('mailto:') ? undefined : '_blank'} rel="noreferrer">
+            <span className="link-icon" aria-hidden="true"><Icon size={18} /></span>
+            <span className="link-text"><b>{label}</b><span className="mono">{sub}</span></span>
+            <Arrow />
+          </a>
+        </li>
       ))}
-    </div>
+    </ul>
   );
 }
 
@@ -496,9 +490,9 @@ export default function App() {
               ))}
             </div>
           </div>
-          <div className="bubble-side" data-reveal>
-            <p className="hand bubble-hint" data-write>find me around the internet ↓</p>
-            <BubbleCloud />
+          <div className="links-side" data-reveal>
+            <p className="hand links-hint" data-write>find me around the internet ↓</p>
+            <ContactLinks />
           </div>
         </section>
       </main>
