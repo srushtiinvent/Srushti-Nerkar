@@ -71,5 +71,18 @@
     <div id="root"></div>
     <noscript>Srushti Nerkar · Software Engineer · srushti.invent@gmail.com · github.com/srushtiinvent</noscript>
     <script type="module" src="/src/main.tsx"></script>
+    <script>
+      // Apollo visitor tracker: shows which companies visit. Live site only, so
+      // local testing doesn't count, and loaded after the page so it never slows it.
+      if (location.hostname === 'srushtiinvent.github.io') {
+        window.addEventListener('load', function () {
+          var o = document.createElement('script');
+          o.src = 'https://assets.apollo.io/micro/website-tracker/tracker.iife.js?nocache=' + Math.random().toString(36).substring(7);
+          o.async = true;
+          o.onload = function () { window.trackingFunctions.onLoad({ appId: '6a494f6d2ab6c00010e44626' }); };
+          document.head.appendChild(o);
+        });
+      }
+    </script>
   </body>
 </html>

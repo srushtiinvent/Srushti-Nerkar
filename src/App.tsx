@@ -501,6 +501,7 @@ export default function App() {
         <span>Srushti Nerkar</span>
         <button className="cmd-hint" onClick={() => setCmdOpen(true)}>press <kbd>/</kbd> for shortcuts</button>
         <a href="#top">Back to top ↑</a>
+        <small className="footer-note">This site uses Apollo to see which companies visit.</small>
       </footer>
 
       <CommandBar commands={commands} open={cmdOpen} setOpen={setCmdOpen} />
