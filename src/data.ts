@@ -189,12 +189,12 @@ export const PATENTS = [
 export type Win = { big: string; label: string; detail: string; url?: string };
 
 export const WINS: Win[] = [
-  { big: '2241', label: 'LeetCode Guardian', detail: 'Max rating 2241 · top 0.74% · global rank 120 in Biweekly 196', url: LINKS.leetcode },
+  { big: '2,241', label: 'LeetCode Guardian', detail: 'Max rating 2,241 · top 0.74% · global rank 120 in Biweekly 196', url: LINKS.leetcode },
   { big: 'Paper', label: 'ICMLDE 2026', detail: 'PRISM: progressive routing for intrusion detection via spiking networks, accepted' },
   { big: 'TEDx', label: 'Speaker, TEDx MITAOE', detail: 'Invited talk', url: 'https://www.youtube.com/watch?v=Mv2EraAPgdc' },
   { big: 'IWD', label: "Women's Day speaker", detail: 'With WTM and GDG Pune', url: 'https://drive.google.com/file/d/1oJb2xyFkgrPzHtE-w8_ulxUZeCF_IDA6/view?usp=sharing' },
   { big: 'Final', label: 'Baker Hughes Hackathon', detail: 'Finalist, 2025, with Smart Sentry', url: 'https://github.com/srushtiinvent/Smart-Sentry' },
-  { big: '3★', label: 'CodeChef & GfG', detail: 'CodeChef max 1725 (rank 180, Starters 257) · GfG max 1756', url: LINKS.codechef },
+  { big: '1,756', label: 'CodeChef & GfG, 3 star', detail: 'GfG max 1,756 · CodeChef max 1,725 (rank 180, Starters 257)', url: LINKS.codechef },
 ];
 
 export const JOURNEY = [

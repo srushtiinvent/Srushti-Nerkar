@@ -48,7 +48,7 @@ export function DemoBadge({ state, onWake }: { state: DemoState; onWake: () => v
 }
 
 /* ------------------------------------------------------------------ *
- * 2. Sparkle burst (used when something is copied).
+ * 2. Confetti burst (used when something is copied).
  * ------------------------------------------------------------------ */
 export function burst(from: Element | null) {
   if (!from || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -60,13 +60,14 @@ export function burst(from: Element | null) {
     const angle = (Math.PI * 2 * i) / 14 + Math.random() * 0.4;
     const dist = 38 + Math.random() * 34;
     s.className = `spark ${i % 3 === 0 ? 'alt' : ''}`;
-    s.textContent = i % 2 ? '✦' : '✧';
     s.style.left = `${cx}px`;
     s.style.top = `${cy}px`;
     s.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
     s.style.setProperty('--dy', `${Math.sin(angle) * dist}px`);
     s.style.setProperty('--rot', `${Math.random() * 180 - 90}deg`);
-    s.style.fontSize = `${10 + Math.random() * 10}px`;
+    const size = 5 + Math.random() * 6;
+    s.style.width = `${size}px`;
+    s.style.height = `${size}px`;
     document.body.appendChild(s);
     window.setTimeout(() => s.remove(), 900);
   }

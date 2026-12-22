@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useMemo, useState, type ComponentType } from 'react';
 import { flushSync } from 'react-dom';
 import { FaGithub, FaLinkedinIn } from 'react-icons/fa';
-import { FiMail } from 'react-icons/fi';
+import { FiAward, FiCheck, FiChevronDown, FiList, FiMail, FiMenu, FiMoon, FiPlay, FiSun, FiX } from 'react-icons/fi';
 import { SiCodechef, SiGeeksforgeeks, SiLeetcode } from 'react-icons/si';
 import {
   DEFAULT_TAGLINE, EMAIL, JOURNEY, LINKS, MORE_WORK, PATENTS, PROJECTS, ROLES, SKILLS, WINS,
   type Project, type Role, type RoleId,
 } from './data';
+import { PlaneGuide } from './PlaneGuide';
+import { DIAGRAMS, ProjectDiagram } from './ProjectDiagrams';
 import { Tour } from './Tour';
 import { burst, CommandBar, DemoBadge, useDemoStatus, usePixelMode, type Command, type DemoState } from './fun';
 
@@ -44,6 +46,18 @@ function useTheme() {
     vt.finished.finally(() => flap.remove());
   };
   return [theme, toggle] as const;
+}
+
+/** Animated project diagrams can be switched off for the original step chips; the choice is remembered. */
+function useAnimPref() {
+  const [on, setOn] = useState(() => {
+    try { return localStorage.getItem('sn-anim') !== 'off'; } catch { return true; }
+  });
+  const toggle = () => setOn((v) => {
+    try { localStorage.setItem('sn-anim', v ? 'off' : 'on'); } catch { /* private mode */ }
+    return !v;
+  });
+  return [on, toggle] as const;
 }
 
 /** The chosen role lives in the URL (?role=ai) so a tailored view can be shared as a link. */
@@ -135,19 +149,29 @@ function Flow({ steps, tint }: { steps: string[]; tint: Project['tint'] }) {
   );
 }
 
-function ProjectCard({ p, role, rank, demo, onWake }: { p: Project; role: Role | null; rank: number; demo?: DemoState; onWake: () => void }) {
+function ProjectCard({ p, role, rank, demo, onWake, anim, onToggleAnim }: { p: Project; role: Role | null; rank: number; demo?: DemoState; onWake: () => void; anim: boolean; onToggleAnim: () => void }) {
   const match = role ? p.roles.includes(role.id) : false;
   const best = role && rank < 2;
   return (
     <article className={`card tint-${p.tint} ${role && !match ? 'dim' : ''}`} data-reveal>
       <header className="card-top">
         <span className="card-meta"><span className="mono card-date">{p.date}</span>{p.live && demo && <DemoBadge state={demo} onWake={onWake} />}</span>
-        {best && <span className="badge">★ Top pick for {role!.short}</span>}
+        {best && <span className="badge">Top pick for {role!.short}</span>}
         {!best && match && <span className="badge soft">Relevant to {role!.short}</span>}
       </header>
       <h3 className="card-title">{p.name}</h3>
       <p className="card-line">{p.oneLiner}</p>
-      <Flow steps={p.flow} tint={p.tint} />
+      {DIAGRAMS[p.id] ? (
+        <div className="how">
+          <div className="how-head">
+            <span className="mono">{anim ? DIAGRAMS[p.id].tag : 'how it works'}</span>
+            <button type="button" className="how-toggle" onClick={onToggleAnim} aria-pressed={anim}>
+              {anim ? <><FiList size={12} aria-hidden="true" /> Show steps</> : <><FiPlay size={12} aria-hidden="true" /> Animate</>}
+            </button>
+          </div>
+          {anim ? <ProjectDiagram id={p.id} /> : <Flow steps={p.flow} tint={p.tint} />}
+        </div>
+      ) : <Flow steps={p.flow} tint={p.tint} />}
       <ul className="card-points">
         {p.points.map((pt) => <li key={pt}>{pt}</li>)}
       </ul>
@@ -173,6 +197,16 @@ export default function App() {
   const [patentsOpen, setPatentsOpen] = useState(false);
   const [toast, setToast] = useState('');
   const [cmdOpen, setCmdOpen] = useState(false);
+  const [anim, toggleAnim] = useAnimPref();
+  const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenuOpen(false); };
+    const onResize = () => { if (window.innerWidth > 860) setMenuOpen(false); };
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('resize', onResize);
+    return () => { window.removeEventListener('keydown', onKey); window.removeEventListener('resize', onResize); };
+  }, [menuOpen]);
   const { state: demos, wake, wakeAll } = useDemoStatus(PROJECTS.flatMap((p) => (p.live ? [p.live] : [])));
 
   const demoStates = Object.values(demos);
@@ -196,26 +230,39 @@ export default function App() {
     try { await navigator.clipboard.writeText(text); flash(msg); } catch { flash('Copy failed: ' + text); }
   };
 
-  const [, togglePixel] = usePixelMode((on) => flash(on ? 'Pixel mode on ✦ type “pixel” again to exit' : 'Pixel mode off'));
+  const [, togglePixel] = usePixelMode((on) => flash(on ? 'Pixel mode on. Type “pixel” again to exit' : 'Pixel mode off'));
 
   const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+  // Opening the patents lands a little lower than the header links, with more room above the heading.
+  const showPatents = () => {
+    setPatentsOpen(true);
+    const head = document.querySelector('#proof .eyebrow');
+    if (!head) return go('proof');
+    const target = () => head.getBoundingClientRect().top + window.scrollY - 134;
+    window.scrollTo({ top: target(), behavior: 'smooth' });
+    // Content above can shift while the page scrolls, so settle on the exact spot once it stops.
+    const settle = () => { if (Math.abs(target() - window.scrollY) > 2) window.scrollTo({ top: target(), behavior: 'smooth' }); };
+    if ('onscrollend' in window) window.addEventListener('scrollend', settle, { once: true });
+    else setTimeout(settle, 1200);
+  };
   const commands: Command[] = [
     ...ROLES.map((r) => ({ id: `resume-${r.id}`, label: `Open the ${r.label} résumé`, group: 'résumé', keys: `resume cv pdf ${r.id} ${r.short}`, run: () => window.open(asset(r.resume), '_blank') })),
     ...ROLES.map((r) => ({ id: `role-${r.id}`, label: `Hiring for ${r.label}: tailor the page`, group: 'view', keys: `role hire tailor ${r.id} ${r.short}`, run: () => { setRoleId(r.id); window.scrollTo({ top: 0, behavior: 'smooth' }); } })),
-    { id: 'tour', label: 'Take the 30-second tour ✈', group: 'view', keys: 'tour quick summary plane short 30 seconds', run: () => setTourOpen(true) },
+    { id: 'tour', label: 'Take the 30-second tour', group: 'view', keys: 'tour quick summary plane short 30 seconds', run: () => setTourOpen(true) },
     { id: 'wake', label: 'Wake up the live demos', group: 'view', keys: 'wake demo live render sleep', run: () => { wakeAll(); go('work'); } },
     { id: 'reset', label: 'Reset the view', group: 'view', keys: 'clear all default', run: () => setRoleId(null) },
     { id: 'theme', label: `Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`, group: 'look', keys: 'theme dark light mode night day', run: toggleTheme },
+    { id: 'anim', label: anim ? 'Show project steps instead of animations' : 'Turn project animations back on', group: 'look', keys: 'animation motion diagram steps static still', run: toggleAnim },
     { id: 'pixel', label: 'Toggle pixel mode', group: 'look', keys: 'pixel game retro 8bit', run: togglePixel },
     { id: 'email', label: `Copy my email (${EMAIL})`, group: 'contact', keys: 'mail email copy contact', run: () => copy(EMAIL, 'Email copied') },
-    { id: 'patents', label: 'Show the 4 granted patents', group: 'proof', keys: 'patents ip invention', run: () => { setPatentsOpen(true); go('proof'); } },
+    { id: 'patents', label: 'Show the 4 granted patents', group: 'proof', keys: 'patents ip invention', run: showPatents },
     { id: 'work', label: 'Go to projects', group: 'go', keys: 'work projects', run: () => go('work') },
     { id: 'proof', label: 'Go to proof', group: 'go', keys: 'awards wins', run: () => go('proof') },
     { id: 'journey', label: 'Go to skills & journey', group: 'go', keys: 'skills toolbox experience', run: () => go('journey') },
     { id: 'contact', label: 'Go to contact', group: 'go', keys: 'hire talk', run: () => go('contact') },
     { id: 'github', label: 'Open GitHub', group: 'links', keys: 'code repos', run: () => window.open(LINKS.github, '_blank') },
     { id: 'linkedin', label: 'Open LinkedIn', group: 'links', keys: 'profile', run: () => window.open(LINKS.linkedin, '_blank') },
-    { id: 'leetcode', label: 'Open LeetCode (Guardian, 2241)', group: 'links', keys: 'dsa contest', run: () => window.open(LINKS.leetcode, '_blank') },
+    { id: 'leetcode', label: 'Open LeetCode (Guardian, 2,241)', group: 'links', keys: 'dsa contest', run: () => window.open(LINKS.leetcode, '_blank') },
   ];
 
   const tagline = role ? role.tagline : DEFAULT_TAGLINE;
@@ -230,7 +277,7 @@ export default function App() {
           <span className="logo-mark">SN</span>
           <span className="logo-name">Srushti Nerkar</span>
         </a>
-        <div className="nav-links">
+        <div id="nav-links" className={`nav-links ${menuOpen ? 'open' : ''}`} onClick={(e) => { if ((e.target as Element).closest('a')) setMenuOpen(false); }}>
           <a href="#work">Work</a>
           <a href="#proof">Proof</a>
           <a href="#journey">Journey</a>
@@ -240,8 +287,11 @@ export default function App() {
           <a className="btn small solid" href={resumeHref} target="_blank" rel="noreferrer">
             Résumé{role ? ` · ${role.short}` : ''}
           </a>
+          <button className="theme-btn menu-btn" onClick={() => setMenuOpen((v) => !v)} aria-expanded={menuOpen} aria-controls="nav-links" aria-label={menuOpen ? 'Close menu' : 'Open menu'}>
+            {menuOpen ? <FiX size={18} aria-hidden="true" /> : <FiMenu size={18} aria-hidden="true" />}
+          </button>
           <button className="theme-btn" onClick={toggleTheme} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}>
-            <span aria-hidden="true">{theme === 'dark' ? '☀' : '☾'}</span>
+            {theme === 'dark' ? <FiSun size={17} aria-hidden="true" /> : <FiMoon size={17} aria-hidden="true" />}
           </button>
         </div>
       </nav>
@@ -260,8 +310,8 @@ export default function App() {
             </h1>
 
             <div className="hero-proof">
-              <button className="proof-pill star" onClick={() => { setPatentsOpen(true); go('proof'); }}>
-                <span aria-hidden="true">🏅</span> <b>4 granted Indian patents</b> <span className="arrow" aria-hidden="true">→</span>
+              <button className="proof-pill star" onClick={showPatents}>
+                <FiAward className="pill-icon" size={16} aria-hidden="true" /> <b>4 granted Indian patents</b> <span className="arrow" aria-hidden="true">→</span>
               </button>
             </div>
 
@@ -292,7 +342,7 @@ export default function App() {
               </a>
               <a className="btn big" href="#work">See the work</a>
             </div>
-            <button className="tour-link" onClick={() => setTourOpen(true)}>Short on time? Take the 30-second tour <span aria-hidden="true">✈</span></button>
+            <button className="tour-link" onClick={() => setTourOpen(true)}>Short on time? Take the 30-second tour <span className="arrow" aria-hidden="true">→</span></button>
           </div>
 
           <div className="hero-photo">
@@ -317,7 +367,7 @@ export default function App() {
             {[0, 1].map((k) => (
               <span key={k}>
                 {['Fault tolerance', 'LLM evaluation', 'Data pipelines', 'Guardrails', 'Typed APIs', 'Idempotency', 'Circuit breakers', 'RAG', 'Full stack'].map((w) => (
-                  <span key={w}>{w}<em>✦</em></span>
+                  <span key={w}>{w}<em aria-hidden="true" /></span>
                 ))}
               </span>
             ))}
@@ -329,10 +379,10 @@ export default function App() {
           <div className="section-head" data-reveal>
             <p className="eyebrow mono">01 · Selected work</p>
             <h2>Four things I built, <span className="soft">all live and clickable.</span></h2>
-            <p className="note">Free hosting naps when idle, so the demos sleep until someone wants them. <button type="button" className="wake-all" onClick={wakeAll} disabled={allUp}>{allUp ? 'all awake ✓' : anyWaking ? 'waking them up…' : 'Wake them up while I read'}</button> <span className="hand note-live" aria-hidden="true" data-write>takes ~30s ↓</span></p>
+            <p className="note">Free hosting naps when idle, so the demos sleep until someone wants them. <button type="button" className="wake-all" onClick={wakeAll} disabled={allUp}>{allUp ? <><FiCheck size={13} aria-hidden="true" /> All awake</> : anyWaking ? 'Waking them up…' : 'Wake them up while I read'}</button> <span className="hand note-live" aria-hidden="true" data-write>takes ~30s ↓</span></p>
           </div>
           <div className="cards">
-            {projects.map((p, i) => <ProjectCard key={p.id} p={p} role={role} rank={i} demo={p.live ? demos[p.live] : undefined} onWake={() => p.live && wake(p.live)} />)}
+            {projects.map((p, i) => <ProjectCard key={p.id} p={p} role={role} rank={i} demo={p.live ? demos[p.live] : undefined} onWake={() => p.live && wake(p.live)} anim={anim} onToggleAnim={toggleAnim} />)}
           </div>
 
           <div className="more" data-reveal>
@@ -370,9 +420,11 @@ export default function App() {
               <p className="proof-detail">Hardware and safety inventions, from a hearing aid to a two-wheeler accident alert.</p>
               <button className="patent-toggle" onClick={() => setPatentsOpen((v) => !v)} aria-expanded={patentsOpen} aria-controls="patent-list">
                 <span>{patentsOpen ? 'Hide the patents' : 'Show the 4 patents'}</span>
-                <span className={`chev ${patentsOpen ? 'up' : ''}`} aria-hidden="true">▾</span>
+                <FiChevronDown className={`chev ${patentsOpen ? 'up' : ''}`} size={18} aria-hidden="true" />
               </button>
-              <div id="patent-list" className={`patents-wrap ${patentsOpen ? 'open' : ''}`}>
+            </div>
+            {/* The list opens as its own full-width row under the cards, so the cards beside it never stretch. */}
+            <div id="patent-list" className={`patents-wrap patent-drawer ${patentsOpen ? 'open' : ''}`}>
                 <ul className="patents">
                   {PATENTS.map((pt, i) => (
                     <li key={pt.file}>
@@ -382,7 +434,6 @@ export default function App() {
                     </li>
                   ))}
                 </ul>
-              </div>
             </div>
             {WINS.map((w) => {
               const inner = (<><p className="big-num">{w.big}</p><p className="proof-label">{w.label}</p><p className="proof-detail">{w.detail}</p>{w.url && <span className="proof-go"><Arrow /></span>}</>);
@@ -459,6 +510,7 @@ export default function App() {
       </footer>
 
       <CommandBar commands={commands} open={cmdOpen} setOpen={setCmdOpen} />
+      <PlaneGuide onTour={() => setTourOpen(true)} />
       <Tour open={tourOpen} onClose={closeTour} resumeHref={resumeHref} />
       <div className={`toast ${toast ? 'show' : ''}`} role="status" aria-live="polite">{toast}</div>
     </>

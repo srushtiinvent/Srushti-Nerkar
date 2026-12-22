@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { FiChevronLeft, FiChevronRight, FiPause, FiPlay, FiX } from 'react-icons/fi';
 import { EMAIL, MORE_WORK, PROJECTS } from './data';
 
 /* ------------------------------------------------------------------ *
@@ -115,7 +116,7 @@ export function Tour({ open, onClose, resumeHref }: { open: boolean; onClose: ()
       card.innerHTML = `<div class="k mono">${s.k}</div><h3>${s.t}</h3><p>${s.p}</p><div class="big">${s.big}</div>` +
         (s.links ? `<div class="links">${s.links.filter(([, u]) => u).map(([t, u, c]) => {
           const ext = u.startsWith('http');
-          return `<a class="${c ?? ''}" href="${u}"${ext || u.endsWith('.pdf') ? ' target="_blank" rel="noopener"' : ''}>${t}${ext ? ' ↗' : ''}</a>`;
+          return `<a class="${c ?? ''}" href="${u}"${ext || u.endsWith('.pdf') ? ' target="_blank" rel="noopener"' : ''}>${t}${ext ? ' <span aria-hidden="true">↗</span>' : ''}</a>`;
         }).join('')}</div>` : '');
       placeCard(i);
       requestAnimationFrame(() => card.classList.add('show'));
@@ -142,7 +143,7 @@ export function Tour({ open, onClose, resumeHref }: { open: boolean; onClose: ()
     }
     function setPlaying(v: boolean) {
       playing = v; const b = q<HTMLButtonElement>('.tour-play');
-      b.textContent = v ? '❚❚' : '▶︎'; b.setAttribute('aria-label', v ? 'Pause' : 'Play');
+      b.classList.toggle('paused', !v); b.setAttribute('aria-label', v ? 'Pause' : 'Play');
       if (v) schedule(); else clearTimeout(hold);
     }
 
@@ -182,7 +183,7 @@ export function Tour({ open, onClose, resumeHref }: { open: boolean; onClose: ()
     <div className="tour" ref={root} role="dialog" aria-modal="true" aria-label="30-second tour of Srushti’s work">
       <div className="tour-top">
         <span className="tour-title">30-second overview</span>
-        <button className="tour-x" onClick={onClose} aria-label="Close tour">✕</button>
+        <button className="tour-x" onClick={onClose} aria-label="Close tour"><FiX size={18} aria-hidden="true" /></button>
       </div>
       <svg className="tour-map" viewBox="0 -50 1200 760" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
         <g className="tour-marks" />
@@ -195,9 +196,9 @@ export function Tour({ open, onClose, resumeHref }: { open: boolean; onClose: ()
       </svg>
       <div className="tour-card" aria-live="polite" />
       <div className="tour-ctrl mono">
-        <button className="tour-prev" aria-label="Previous stop">◀</button>
-        <button className="tour-play" aria-label="Pause">❚❚</button>
-        <button className="tour-next" aria-label="Next stop">▶</button>
+        <button className="tour-prev" aria-label="Previous stop"><FiChevronLeft size={18} aria-hidden="true" /></button>
+        <button className="tour-play" aria-label="Pause"><FiPause className="i-pause" size={16} aria-hidden="true" /><FiPlay className="i-play" size={16} aria-hidden="true" /></button>
+        <button className="tour-next" aria-label="Next stop"><FiChevronRight size={18} aria-hidden="true" /></button>
         <span className="tour-bar"><i className="tour-prog" /></span>
         <span className="tour-count">1 / 9</span>
         <button className="tour-skip">Skip to résumé</button>
