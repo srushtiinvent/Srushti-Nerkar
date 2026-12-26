@@ -340,7 +340,7 @@ export default function App() {
               </div>
               <p className="picker-hint">
                 {role
-                  ? <>Projects re-ordered for <b>{role.label}</b> roles. <button className="linkish" onClick={(e) => { copy(window.location.href, 'Link copied: it opens in this view'); burst(e.currentTarget); }}>Copy this view</button> · <button className="linkish" onClick={() => setRoleId(null)}>Reset</button></>
+                  ? <>Tailored for <b>{role.label}</b> · <button className="linkish" onClick={(e) => { copy(window.location.href, 'Link copied: it opens in this view'); burst(e.currentTarget); }}>copy link</button> · <button className="linkish" onClick={() => setRoleId(null)}>reset</button></>
                   : null}
               </p>
             </div>

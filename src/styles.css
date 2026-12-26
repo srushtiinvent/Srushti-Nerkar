@@ -692,5 +692,22 @@ html.pixel .hero-title { font-size: clamp(2.2rem, 4.6vw, 3.9rem); }
 .hero .pick:hover { transform: none; box-shadow: none; color: var(--pen); text-decoration-color: var(--pen); }
 .hero .pick.on { transform: none; box-shadow: none; background: color-mix(in srgb, var(--pen) 18%, transparent); color: var(--pen); text-decoration-color: var(--pen); }
 .hero .pick:focus-visible { outline: 2px solid var(--pen); outline-offset: 2px; }
-.hero .picker-hint:empty { display: none; }
+.hero .picker-hint:empty { display: block; visibility: hidden; } /* keep its line so reset never moves the page */
 .hero .hero-cta { margin-top: 1.5rem; }
+/* hero: calmer role hint and room before the buttons */
+/* a little more air between hero parts (fonts unchanged) */
+.hero .tagline { margin-top: .6rem; }
+.hero .hero-proof { margin: 1.5rem 0 .3rem; }
+.hero .picker { margin-top: 2.4rem; }
+.hero .picker-q { margin-bottom: .85rem; }
+.hero .picker-row { row-gap: .6rem; }
+.hero .picker-hint { margin-top: 1rem; font-size: .82rem; }
+.hero .picker-hint b { font-weight: 600; color: var(--text); }
+.hero .picker-hint .linkish { font-weight: 500; color: var(--muted); text-decoration-style: solid; text-decoration-color: var(--line); text-underline-offset: 3px; cursor: pointer; }
+.hero .picker-hint .linkish:hover { color: var(--pen); text-decoration-color: var(--pen); }
+.hero .hero-cta { margin-top: 2.2rem; }
+/* every role's headline is exactly two lines, so the page height never jumps.
+   Same font as before on laptops; it only scales down if a line wouldn't fit the column. */
+.hero-text { container-type: inline-size; }
+.hero .tagline > span { white-space: nowrap; }
+.hero .tagline { font-size: min(.76em, 9.4cqi); }
