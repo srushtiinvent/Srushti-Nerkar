@@ -405,6 +405,8 @@ a.win:hover { transform: translate(-3px, -3px) rotate(-.6deg); box-shadow: 7px 7
 .footer a { text-decoration: none; }
 .footer .mono { font-size: .74rem; }
 .footer-note { flex-basis: 100%; text-align: center; font-size: .7rem; opacity: .75; margin-top: -.4rem; }
+.footer-about { flex-basis: 100%; order: 3; text-align: center; font-size: .78rem; }
+.footer-note { order: 4; }
 .toast { position: fixed; left: 50%; bottom: 1.5rem; transform: translate(-50%, 140%); background: var(--ink); color: var(--bg); padding: .65rem 1.1rem; border-radius: 12px; font-weight: 700; font-size: .9rem; transition: transform .35s cubic-bezier(.34,1.56,.64,1), opacity .2s; z-index: 90; pointer-events: none; opacity: 0; visibility: hidden; }
 .toast.show { transform: translate(-50%, 0); opacity: 1; visibility: visible; }
 
@@ -646,9 +648,10 @@ html.pixel .hero-title { font-size: clamp(2.2rem, 4.6vw, 3.9rem); }
 .tour-play .i-play, .tour-play.paused .i-pause { display: none; }
 .tour-play.paused .i-play { display: block; }
 @media (prefers-reduced-motion: reduce) { .tour, .tour-card { animation: none !important; transition: none !important; } }
-.tour-link { display: inline-block; margin-top: 1rem; padding: 0; border: 0; background: none; cursor: pointer; font: 500 .88rem var(--body); color: var(--muted);
-  text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; transition: color .2s, text-decoration-color .2s; }
-.tour-link:hover { color: var(--pen); text-decoration-color: var(--pen); }
+.tour-link { display: inline-flex; align-items: center; gap: .55rem; border-color: var(--pen); color: var(--pen); }
+.tour-link .tl-plane { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--pen); color: var(--on-pen); transition: transform .25s; }
+.tour-link:hover { background: var(--pen); color: var(--on-pen); }
+.tour-link:hover .tl-plane { background: var(--on-pen); color: var(--pen); transform: translate(2px, -2px) rotate(-8deg); }
 
 /* hero proof pills: patents, LeetCode, paper */
 .hero-proof { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1.1rem 0 .2rem; }
@@ -675,3 +678,19 @@ html.pixel .hero-title { font-size: clamp(2.2rem, 4.6vw, 3.9rem); }
   from { filter: grayscale(1) contrast(1.08) brightness(1.02); }
   to   { filter: grayscale(0) contrast(1) brightness(1); }
 }
+
+/* hero: fewer boxes. Only Résumé and the tour stay as buttons; the rest reads as text */
+.hero .kicker { border: 0; background: none; padding: 0; }
+.hero .proof-pill.star { border: 0; background: none; box-shadow: none; padding: 0; font-size: .95rem; }
+.hero .proof-pill.star:hover, .hero .proof-pill.star:active { transform: none; box-shadow: none; }
+.hero .proof-pill.star b { text-decoration: underline dashed; text-decoration-color: transparent; text-underline-offset: 4px; transition: text-decoration-color .2s; }
+.hero .proof-pill.star:hover b { text-decoration-color: currentColor; }
+.hero .picker-row { gap: .35rem 1.3rem; }
+.hero .pick { border: 0; background: none; box-shadow: none; border-radius: 6px; padding: .2rem .35rem; margin-left: -.35rem;
+  font-size: .98rem; font-weight: 600; color: var(--text); cursor: pointer;
+  text-decoration: underline; text-decoration-color: var(--line); text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.hero .pick:hover { transform: none; box-shadow: none; color: var(--pen); text-decoration-color: var(--pen); }
+.hero .pick.on { transform: none; box-shadow: none; background: color-mix(in srgb, var(--pen) 18%, transparent); color: var(--pen); text-decoration-color: var(--pen); }
+.hero .pick:focus-visible { outline: 2px solid var(--pen); outline-offset: 2px; }
+.hero .picker-hint:empty { display: none; }
+.hero .hero-cta { margin-top: 1.5rem; }

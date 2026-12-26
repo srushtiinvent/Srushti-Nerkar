@@ -185,7 +185,22 @@ function ProjectCard({ p, role, rank, demo, onWake, anim, onToggleAnim }: { p: P
 export default function App() {
   const [theme, toggleTheme] = useTheme();
   const [tourOpen, setTourOpen] = useState(false);
-  const closeTour = useCallback(() => setTourOpen(false), []);
+  // the tour gets its own history entry, so the back button / swipe closes it and lands on the page
+  const openTour = useCallback(() => {
+    if (!window.history.state?.tour) window.history.pushState({ tour: true }, '', window.location.href);
+    setTourOpen(true);
+  }, []);
+  const closeTour = useCallback(() => {
+    if (window.history.state?.tour) window.history.back(); // popstate below closes it
+    else setTourOpen(false);
+  }, []);
+  useEffect(() => {
+    // a reload while the tour was open leaves a stale tour entry: drop its flag
+    if (window.history.state?.tour) window.history.replaceState(null, '', window.location.href);
+    const onPop = () => setTourOpen(!!window.history.state?.tour);
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
   const [roleId, setRoleId] = useRole();
   const role = ROLES.find((r) => r.id === roleId) ?? null;
   const [patentsOpen, setPatentsOpen] = useState(false);
@@ -242,7 +257,7 @@ export default function App() {
   const commands: Command[] = [
     ...ROLES.map((r) => ({ id: `resume-${r.id}`, label: `Open the ${r.label} résumé`, group: 'résumé', keys: `resume cv pdf ${r.id} ${r.short}`, run: () => window.open(asset(r.resume), '_blank') })),
     ...ROLES.map((r) => ({ id: `role-${r.id}`, label: `Hiring for ${r.label}: tailor the page`, group: 'view', keys: `role hire tailor ${r.id} ${r.short}`, run: () => { setRoleId(r.id); window.scrollTo({ top: 0, behavior: 'smooth' }); } })),
-    { id: 'tour', label: 'Take the 30-second tour', group: 'view', keys: 'tour quick summary plane short 30 seconds', run: () => setTourOpen(true) },
+    { id: 'tour', label: 'Take the 30-second tour', group: 'view', keys: 'tour quick summary plane short 30 seconds', run: openTour },
     { id: 'wake', label: 'Wake up the live demos', group: 'view', keys: 'wake demo live render sleep', run: () => { wakeAll(); go('work'); } },
     { id: 'reset', label: 'Reset the view', group: 'view', keys: 'clear all default', run: () => setRoleId(null) },
     { id: 'theme', label: `Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`, group: 'look', keys: 'theme dark light mode night day', run: toggleTheme },
@@ -326,7 +341,7 @@ export default function App() {
               <p className="picker-hint">
                 {role
                   ? <>Projects re-ordered for <b>{role.label}</b> roles. <button className="linkish" onClick={(e) => { copy(window.location.href, 'Link copied: it opens in this view'); burst(e.currentTarget); }}>Copy this view</button> · <button className="linkish" onClick={() => setRoleId(null)}>Reset</button></>
-                  : 'Pick one and the page re-arranges itself around it, résumé included.'}
+                  : null}
               </p>
             </div>
 
@@ -334,9 +349,11 @@ export default function App() {
               <a className="btn solid big" href={resumeHref} target="_blank" rel="noreferrer">
                 {role ? `${role.short} résumé` : 'Résumé'} <span aria-hidden="true">↓</span>
               </a>
-              <a className="btn big" href="#work">See the work</a>
+              <button className="btn big tour-link" onClick={openTour}>
+                <span className="tl-plane" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M2 11 L22 3 L15 21 L11 13 Z" fill="currentColor" opacity=".25" /><path d="M2 11 L22 3 L15 21 L11 13 Z M11 13 L22 3" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" /></svg></span>
+                30-second tour
+              </button>
             </div>
-            <button className="tour-link" onClick={() => setTourOpen(true)}>Short on time? Take the 30-second tour <span className="arrow" aria-hidden="true">→</span></button>
           </div>
 
           <div className="hero-photo">
@@ -499,13 +516,14 @@ export default function App() {
 
       <footer className="footer">
         <span>Srushti Nerkar</span>
+        <small className="footer-about">Software engineer from Nashik, based in Pune · B.Tech CSE, Malaviya National Institute of Technology (MNIT) Jaipur, 2026</small>
         <button className="cmd-hint" onClick={() => setCmdOpen(true)}>press <kbd>/</kbd> for shortcuts</button>
         <a href="#top">Back to top ↑</a>
         <small className="footer-note">This site uses Apollo to see which companies visit.</small>
       </footer>
 
       <CommandBar commands={commands} open={cmdOpen} setOpen={setCmdOpen} />
-      <PlaneGuide onTour={() => setTourOpen(true)} />
+      <PlaneGuide onTour={openTour} />
       <Tour open={tourOpen} onClose={closeTour} resumeHref={resumeHref} />
       <div className={`toast ${toast ? 'show' : ''}`} role="status" aria-live="polite">{toast}</div>
     </>

@@ -70,7 +70,7 @@ export const ROLES: Role[] = [
   },
 ];
 
-export const DEFAULT_TAGLINE: [string, string] = ['I build software that', 'checks its own work.'];
+export const DEFAULT_TAGLINE: [string, string] = ['I turn hard problems into', 'software that ships.'];
 
 export type Project = {
   id: string;
